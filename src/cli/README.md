@@ -30,6 +30,8 @@ qtcloud-design review page.html --metrics metrics.json
 
 指标 JSON 的形状见 [接口参考](docs/api-references/review.md)。缺字段就不判：半截数据算出来的结论比不判更糟。
 
+采集脚本在 `scripts/collect-metrics.js`（浏览器 console）与 `scripts/collect_via_chrome.py`（本机 Chrome，需 Playwright）。
+
 ## 文档
 
 - [使用指南](docs/user-guide/index.md)——怎么用，含真事用例；
