@@ -1,0 +1,31 @@
+# 网页语用的判据与阈值。改口径只改这里，不碰代码。
+
+[lexical]
+# 页面文案里不该出现的内部术语
+jargon = ["落盘", "端侧", "云侧", "同步协议", "状态机", "幂等", "契约", "schema", "payload", "token 池"]
+# 同一个东西的多种叫法：一页里出现两种以上就报
+synonym_groups = [
+  ["购物车", "购物袋", "篮子"],
+  ["登录", "登入", "登陆"],
+  ["账号", "帐号", "用户名"],
+  ["设置", "设定", "配置"],
+  ["提交", "递交", "发送"],
+]
+
+[syntax]
+max_heading_level = 4        # 标题最深层级
+max_paragraph_chars = 300    # 一段最多多少字
+max_elements = 1200          # 整页元素数
+
+[structure]
+max_top_sections = 8         # 一页最多几个一级区块
+
+[pragmatic]
+error_msg_min_chars = 8      # 错误提示短于这个长度且没有动作词就报
+first_screen_elements = 30   # 首屏大约几个元素内要看到标题
+
+[rendered]
+# 这一节只在给了 --metrics 时生效：要浏览器量出来的数据
+min_font_steps = 3           # 标题至少拉开几档字号
+max_screens = 6              # 整页最多几屏
+max_clickable = 12           # 整页最多几个可点元素

@@ -1,0 +1,21 @@
+[package]
+name = "qtcloud-design-cli"
+version = "0.1.0"
+edition = "2024"
+description = "量潮交互设计云命令行工具"
+authors = ["QuantTide <opensource@quanttide.com>"]
+license = "Apache-2.0"
+repository = "https://github.com/quanttide/qtcloud-design"
+readme = "README.md"
+keywords = ["qtcloud", "quanttide", "design", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "qtcloud-design"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
