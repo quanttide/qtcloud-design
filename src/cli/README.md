@@ -17,6 +17,8 @@ qtcloud-design --help
 | 命令 | 说明 |
 | :-- | :-- |
 | `review [ROOT]` | 审一个 HTML 文件或目录；`--layer` 只看一层，`--top` 每类限量，`--rules` 换规则表，`--metrics` 叠加渲染期指标，`--json` 输出信封 |
+| `numeric [ROOT]` | 数字面走查：数 HTML 交付物的字号（第九条）与主按钮（第五条），`--top` 目录限量，`--json` 输出 |
+| `principles` | 打印十二条交互设计评判原则全文 |
 
 退出码：**0 无命中 / 1 有命中 / 2 读不了**。阈值全在 `data/rules/design.toml`，改口径不碰代码。
 

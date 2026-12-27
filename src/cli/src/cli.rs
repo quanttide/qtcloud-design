@@ -1,9 +1,9 @@
 //! 量潮交互设计云 CLI —— 入口与发射。
 //!
-//! 这一层只做三件事：clap 定义、把参数交给 `review`、把结果发射出去。
-//! 算法都在 `check` 与四层模块里，结果都走 `Outcome` 那一层。
+//! 这一层只做三件事：clap 定义、把参数交给 `review` / `numeric` / `principles`、把结果发射出去。
 
-use std::collections::BTreeMap;
+mod render;
+
 use std::path::{Path, PathBuf};
 
 use clap::{Parser, Subcommand, ValueEnum};
@@ -11,17 +11,20 @@ use serde_json::json;
 
 use crate::check::check_site;
 use crate::emit::emit;
-use crate::model::{Finding, LAYERS, layer_name, principle_name};
+use crate::model::{Finding, LAYERS};
+use crate::numeric;
 use crate::outcome::Outcome;
+use crate::principles;
 use crate::rendered;
 use crate::rules::Rules;
+use render::{page_label, render};
 
 /// 量潮交互设计云 CLI。
 #[derive(Parser)]
 #[command(
     name = "qtcloud-design",
     version,
-    about = "量潮交互设计云 CLI：网页语用检查",
+    about = "量潮交互设计云 CLI：网页语用检查与交互设计走查",
     disable_help_subcommand = true
 )]
 pub struct Cli {
@@ -55,6 +58,20 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// 数字面走查：数 HTML 交付物的字号（第九条）与主按钮（第五条）
+    Numeric {
+        /// 要走查的目录或 HTML 文件
+        #[arg(default_value = ".")]
+        root: PathBuf,
+        /// 目录模式最多列几个文件
+        #[arg(long, default_value_t = 15)]
+        top: usize,
+        /// 输出 JSON
+        #[arg(long)]
+        json: bool,
+    },
+    /// 打印十二条交互设计评判原则全文
+    Principles,
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -95,6 +112,11 @@ pub fn run_from_env() -> i32 {
             metrics.as_deref(),
             json,
         ),
+        Command::Numeric { root, top, json } => numeric::run(&root, top, json),
+        Command::Principles => {
+            print!("{}", principles::text());
+            0
+        }
     }
 }
 
@@ -166,71 +188,4 @@ fn review(
     } else {
         0
     }
-}
-
-fn page_label(url: &str) -> String {
-    if let Some(path) = url.strip_prefix("file://") {
-        return Path::new(path)
-            .file_name()
-            .map(|name| name.to_string_lossy().to_string())
-            .unwrap_or_else(|| url.to_string());
-    }
-    url.split_once("://")
-        .map(|(_, rest)| rest.to_string())
-        .unwrap_or_else(|| url.to_string())
-}
-
-fn render(findings: &[Finding], top: usize) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut by_layer: BTreeMap<&str, Vec<&Finding>> = BTreeMap::new();
-    for finding in findings {
-        by_layer
-            .entry(finding.layer.as_str())
-            .or_default()
-            .push(finding);
-    }
-    for layer in LAYERS {
-        let Some(group) = by_layer.get(layer) else {
-            continue;
-        };
-        out.push(String::new());
-        out.push(format!("【{}】{} 处", layer_name(layer), group.len()));
-        let mut shown: BTreeMap<&str, usize> = BTreeMap::new();
-        for finding in group {
-            let count = shown.entry(finding.kind.as_str()).or_default();
-            if top > 0 && *count >= top {
-                continue;
-            }
-            *count += 1;
-            out.push(format!(
-                "  [{}] {}:{}  {}",
-                finding.kind, finding.path, finding.line, finding.location
-            ));
-            out.push(format!("      问题：{}", finding.message));
-            out.push(format!(
-                "      依据：违反{}",
-                principle_name(&finding.principle)
-            ));
-            out.push(format!("      建议：{}", finding.advice));
-        }
-    }
-    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
-    for finding in findings {
-        *counts.entry(finding.layer.as_str()).or_default() += 1;
-    }
-    let summary = if counts.is_empty() {
-        "无".to_string()
-    } else {
-        counts
-            .iter()
-            .map(|(layer, count)| format!("{} {count}", layer_name(layer)))
-            .collect::<Vec<_>>()
-            .join("，")
-    };
-    out.push(String::new());
-    out.push(format!("合计 {} 处（{summary}）", findings.len()));
-    if !findings.is_empty() {
-        out.push("报的是用户视角的风险，不是错误：逐条对着页面看再改。".to_string());
-    }
-    out
 }

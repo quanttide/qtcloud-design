@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Unreleased]
+
+### Added
+
+- 从 `qtfounder design` 迁入 `numeric`（数字面走查：字号与主按钮）与 `principles`（十二条评判原则全文，内嵌 `data/principles.md`）子命令
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

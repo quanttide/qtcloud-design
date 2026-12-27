@@ -32,6 +32,10 @@ qtcloud-design review page.html --metrics metrics.json
 
 指标 JSON 的形状见 [接口参考](../api-references/review.md)。缺字段就不判：半截数据算出来的结论比不判更糟。
 
+## 数字面走查与原则全文
+
+`qtcloud-design numeric [ROOT]` 扫 HTML 交付物的字号（第九条）与主按钮（第五条），支持 `--top` 与 `--json`；`qtcloud-design principles` 摊开十二条交互设计评判原则全文。
+
 ## 用例
 
 用例与测试一一对应，见 [用例](usecases.md)。
